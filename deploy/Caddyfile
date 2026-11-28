@@ -1,0 +1,25 @@
+# 豆包工作网关 · Caddy 反代
+# 面板 → 127.0.0.1:43862（全部路径要求管理员认证）
+# /v1/* → 127.0.0.1:43861（保留客户端 Bearer，流式不缓冲）
+__DOMAIN__ {
+	email __EMAIL__
+	encode zstd gzip
+
+	# 反代追加内部令牌，屏蔽外部伪造
+	@api path /v1/*
+	handle @api {
+		reverse_proxy 127.0.0.1:43861 {
+			header_up X-Doubao-Proxy-Token {file./etc/doubao-work/proxy.token}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		basic_auth {
+			admin $2a$14$REPLACE_WITH_BCRYPT_HASH
+		}
+		reverse_proxy 127.0.0.1:43862 {
+			header_up X-Doubao-Proxy-Token {file./etc/doubao-work/proxy.token}
+		}
+	}
+}
