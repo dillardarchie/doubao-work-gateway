@@ -1,0 +1,28 @@
+[Unit]
+Description=Doubao Work Gateway (panel + OpenAI-compatible API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=doubao
+Group=doubao
+WorkingDirectory=/opt/doubao-work-gateway
+Environment=DW_PUBLIC_ORIGIN=https://__DOMAIN__
+Environment=DW_PROXY_TOKEN_FILE=/etc/doubao-work/proxy.token
+Environment=DW_STATE_DIR=/var/lib/doubao-work
+Environment=DW_PANEL_PORT=43862
+Environment=DW_UPSTREAM_PORT=43861
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node index.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/doubao-work
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
